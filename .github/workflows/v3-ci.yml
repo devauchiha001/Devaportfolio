@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: test -f package-lock.json || npm install --package-lock-only
+      - run: test -f package-lock.json
       - run: npm ci
       - name: Inspect resolved dependencies
         run: npm ls astro svgo css-select css-what
