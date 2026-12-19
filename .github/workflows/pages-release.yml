@@ -8,6 +8,7 @@ on:
         type: string
 permissions:
   contents: read
+  pages: read
 concurrency:
   group: portfolio-pages-production
   cancel-in-progress: false
@@ -27,6 +28,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: false
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -30,6 +30,14 @@ jobs:
       - run: npm test
         env:
           AXE_PATH: /tmp/portfolio-qa/node_modules/axe-core/axe.min.js
+      - name: External link diagnostics
+        continue-on-error: true
+        run: |
+          mkdir -p qa-reports
+          for url in https://careerforge-ai.de5.net/ https://smartstudyapp-ca670.web.app/ https://github.com/devauchiha001/careerforge-ai-main https://github.com/devauchiha001; do
+            printf '%s ' "$url" | tee -a qa-reports/external-links.txt
+            curl -L -sS --max-time 30 -o /dev/null -w '%{http_code}\\n' "$url" | tee -a qa-reports/external-links.txt || true
+          done
       - name: Lighthouse benchmark
         run: |
           mkdir -p qa-reports
