@@ -1,3 +1,2 @@
-# AETHER development
-
-Initial implementation: violet/cyan palette, supplemental pointer ring (native cursor retained), interactive CSS 3D sculpture with keyboard-operable rotate button, and project padding correction. Reduced motion and coarse pointers disable pointer tracking. Pending: font assets, GSAP, WebGL, cinematic scroll, parallax, full audit and visual verification. No production deployment.
+# AETHER
+Implemented source: cursor ring, CSS sculpture, GSAP kinetic text and scroll reveals, desktop pinned narrative, three parallax layers, Three.js quantum geometry with static fallback and pause, palette, Syne and Space Mono packages, project padding and orb control fixes. Satoshi remains a fallback declaration until licensed assets are obtained. CI resolves and persists lockfile after validation. Full visual review and audit pending. No merge or deployment.
