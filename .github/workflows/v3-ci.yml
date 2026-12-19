@@ -13,7 +13,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm install --package-lock-only
+      - run: npm ci
+      - name: Inspect resolved dependencies
+        run: npm ls astro svgo css-select css-what
+      - name: SVG optimizer compatibility smoke test
+        run: node --input-type=module -e 'import { optimize } from "svgo"; const result = optimize("<svg xmlns=\"http://www.w3.org/2000/svg\"><style>rect{fill:red}</style><rect width=\"10\" height=\"10\"/></svg>"); if (!result.data.includes("<svg")) throw new Error("SVG optimization failed");'
       - name: Dependency audit report
         run: npm audit --json > npm-audit.json
         continue-on-error: true
