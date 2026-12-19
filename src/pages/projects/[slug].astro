@@ -1,4 +1,5 @@
 ---
+import ProductVisual from '../../components/ProductVisual.astro';
 import Base from '../../layouts/Base.astro';
 import {projects} from '../../data/projects';
 export function getStaticPaths(){return projects.map(project=>({params:{slug:project.slug},props:{project}}))}
@@ -9,7 +10,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 <article class="case">
 <a href={base+'#work'}>← Selected work</a>
 <header class="case-hero"><p class="eyebrow">{p.status}</p><h1>{p.name}<span>.</span></h1><p class="lede">{p.summary}</p><div class="links">{p.live&&<a href={p.live}>Open project ↗</a>}{p.source&&<a href={p.source}>Source code ↗</a>}</div></header>
-{p.image&&<figure class="panel"><img src={base+'assets/'+p.image} alt={p.name+' application screenshot'} width="1200" height="780"/><figcaption>Existing portfolio screenshot; current live state not verified.</figcaption></figure>}
+<figure class="case-visual"><ProductVisual project={p} large/><figcaption>{p.image?"Existing portfolio screenshot; current live state not verified.":"Original conceptual illustration, not a working product screenshot."}</figcaption></figure>
 {p.stack.length>0&&<section><p class="eyebrow">TECHNOLOGY</p><div class="tags">{p.stack.map(s=><span>{s}</span>)}</div></section>}
 <section><p class="eyebrow">01 / PROBLEM</p><h2>Why this project?</h2><p>{p.problem}</p></section>
 {p.flow.length>0&&<section><p class="eyebrow">02 / WORKFLOW</p><h2>From input to outcome.</h2><ol class="flow">{p.flow.map(s=><li>{s}</li>)}</ol></section>}
@@ -20,5 +21,5 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 </article>
 </Base>
 <style>
-.case{max-width:65rem;margin:auto}.case-hero{padding:3rem 0;border:0}.case h1{font-size:clamp(3rem,9vw,7rem);letter-spacing:-.06em;margin:.3em 0;overflow-wrap:anywhere}.case h1 span,.eyebrow{color:var(--accent)}.eyebrow{font:.75rem monospace;letter-spacing:.12em;text-transform:uppercase}.lede{font-size:clamp(1.2rem,3vw,2rem);max-width:40rem;color:var(--muted)}.links,.tags{display:flex;flex-wrap:wrap;gap:1rem}.tags span,.flow li{border:1px solid var(--line);padding:.7rem 1rem;border-radius:var(--radius)}figure{margin:0}img{width:100%;height:auto;display:block}figcaption,.note{color:var(--muted);font-size:.85rem}section{margin-block:3rem}h2{font-size:clamp(1.8rem,4vw,3rem)}.flow{display:grid;gap:.6rem;padding-left:1.5rem}.architecture{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.architecture .panel{padding:1rem;overflow-wrap:anywhere}nav{margin-block:2rem}@media(max-width:700px){.architecture{grid-template-columns:1fr}}
-</style>
+.case{max-width:85rem;margin:auto}.case-hero{padding:3rem 0;border:0}.case h1{font-size:clamp(3rem,9vw,7rem);letter-spacing:-.06em;margin:.3em 0;overflow-wrap:anywhere}.case h1 span,.eyebrow{color:var(--accent)}.eyebrow{font:.75rem monospace;letter-spacing:.12em;text-transform:uppercase}.lede{font-size:clamp(1.2rem,3vw,2rem);max-width:40rem;color:var(--muted)}.links,.tags{display:flex;flex-wrap:wrap;gap:1rem}.tags span,.flow li{border:1px solid var(--line);padding:.7rem 1rem;border-radius:var(--radius)}figure{margin:0}img{width:100%;height:auto;display:block}figcaption,.note{color:var(--muted);font-size:.85rem}section{margin-block:3rem}h2{font-size:clamp(1.8rem,4vw,3rem)}.flow{display:grid;gap:.6rem;padding-left:1.5rem}.architecture{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.architecture .panel{padding:1rem;overflow-wrap:anywhere}nav{margin-block:2rem}@media(max-width:700px){.architecture{grid-template-columns:1fr}}
+.case-visual{margin-block:2rem}.case section{max-width:75rem}.case-hero{background:radial-gradient(ellipse at right,#8b5cf622,transparent 65%)}.flow{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));padding:0;list-style-position:inside}.flow li{background:var(--surface)}.case nav a{padding:.7rem 1rem;border:1px solid var(--line);border-radius:1rem}</style>
