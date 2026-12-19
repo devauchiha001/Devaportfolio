@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import {projects} from '../../data/projects';
+export function getStaticPaths(){return projects.map(project=>({params:{slug:project.slug},props:{project}}))}
+const {project:p}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<Base title={p.name+' | Devaraj J'} description={p.summary}>
+<article class="case">
+<a href={base+'#work'}>← Selected work</a>
+<header class="case-hero"><p class="eyebrow">{p.status}</p><h1>{p.name}<span>.</span></h1><p class="lede">{p.summary}</p><div class="links">{p.live&&<a href={p.live}>Open project ↗</a>}{p.source&&<a href={p.source}>Source code ↗</a>}</div></header>
+{p.image&&<figure class="panel"><img src={base+'assets/'+p.image} alt={p.name+' application screenshot'} width="1200" height="780"/><figcaption>Existing portfolio screenshot; current live state not verified.</figcaption></figure>}
+{p.stack.length>0&&<section><p class="eyebrow">TECHNOLOGY</p><div class="tags">{p.stack.map(s=><span>{s}</span>)}</div></section>}
+<section><p class="eyebrow">01 / PROBLEM</p><h2>Why this project?</h2><p>{p.problem}</p></section>
+{p.flow.length>0&&<section><p class="eyebrow">02 / WORKFLOW</p><h2>From input to outcome.</h2><ol class="flow">{p.flow.map(s=><li>{s}</li>)}</ol></section>}
+{p.architecture.length>0&&<section><p class="eyebrow">03 / ARCHITECTURE</p><h2>System overview.</h2><div class="architecture" aria-label="Conceptual architecture">{p.architecture.map(s=><div class="panel">{s}</div>)}</div><p class="note">Conceptual overview, not a verified infrastructure diagram.</p></section>}
+{p.decisions.length>0&&<section><p class="eyebrow">04 / DESIGN DECISIONS</p><h2>Engineering choices.</h2><ul>{p.decisions.map(s=><li>{s}</li>)}</ul></section>}
+<section class="panel"><p class="eyebrow">NEXT STEPS</p><h2>What comes next.</h2><p>{p.next}</p><p class="note">No unverified usage or performance metrics are claimed.</p></section>
+<nav aria-label="More projects">{projects.filter(q=>q.slug!==p.slug).map(q=><a href={base+'projects/'+q.slug+'/'}>{q.name} →</a>)}</nav>
+</article>
+</Base>
+<style>
+.case{max-width:65rem;margin:auto}.case-hero{padding:3rem 0;border:0}.case h1{font-size:clamp(3rem,9vw,7rem);letter-spacing:-.06em;margin:.3em 0;overflow-wrap:anywhere}.case h1 span,.eyebrow{color:var(--accent)}.eyebrow{font:.75rem monospace;letter-spacing:.12em;text-transform:uppercase}.lede{font-size:clamp(1.2rem,3vw,2rem);max-width:40rem;color:var(--muted)}.links,.tags{display:flex;flex-wrap:wrap;gap:1rem}.tags span,.flow li{border:1px solid var(--line);padding:.7rem 1rem;border-radius:var(--radius)}figure{margin:0}img{width:100%;height:auto;display:block}figcaption,.note{color:var(--muted);font-size:.85rem}section{margin-block:3rem}h2{font-size:clamp(1.8rem,4vw,3rem)}.flow{display:grid;gap:.6rem;padding-left:1.5rem}.architecture{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.architecture .panel{padding:1rem;overflow-wrap:anywhere}nav{margin-block:2rem}@media(max-width:700px){.architecture{grid-template-columns:1fr}}
+</style>

@@ -1,0 +1,3 @@
+# Release candidate
+
+Approval required before merge or deployment. Verify final CI, Lighthouse reports, screenshots, external URLs and manual accessibility. Confirm GitHub Pages publishing configuration before changing it; Astro output is dist/ and base is /Devaportfolio/. Preserve current main SHA e7e2c39b1c45bac2e6ada50d5a849d304f1cb443 as rollback reference. After approval, open/review PR, configure an explicit Pages build workflow if needed, merge only approved changes, publish dist, verify live routes and assets. If release fails, restore previous publishing configuration and revert release commit via reviewed PR. Do not force-push main. No publishing workflow added here.

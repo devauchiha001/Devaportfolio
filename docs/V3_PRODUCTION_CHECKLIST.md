@@ -1,0 +1,5 @@
+# Production checklist
+
+Release is manual only: workflow_dispatch on main with RELEASE confirmation. No push trigger. Before merging, verify Pages source in repository settings; branch-based Pages may publish on merge, so obtain approval before changing source or merging. Set Pages source to GitHub Actions only during approved release. Configure environment protection if available. Keep old main e7e2c39b1c45bac2e6ada50d5a849d304f1cb443 as rollback reference. Review all changes in PR; after approval merge, run Approved portfolio release on main, then check public homepage, four case studies, PDF, favicon, robots and sitemap. If unsuccessful, restore previous Pages source and revert release through reviewed PR. No force push.
+
+Manual screenshot review: all five desktop captures inspected, no obvious clipping; sparse early-stage cases and spacing remain design polish opportunities. External links and manual keyboard/screen reader testing remain open. Pages settings endpoint inaccessible in current connector. No deployment performed.

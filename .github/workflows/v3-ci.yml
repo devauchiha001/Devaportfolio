@@ -1,0 +1,88 @@
+name: V3 quality assurance
+on:
+  push:
+    branches: ['redesign/devaportfolio-v3']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: test -f package-lock.json
+      - run: npm ci
+      - name: Inspect resolved dependencies
+        run: npm ls astro svgo css-select css-what
+      - name: SVG optimizer compatibility smoke test
+        run: node --input-type=module -e 'import { optimize } from "svgo"; const result = optimize("<svg xmlns=\"http://www.w3.org/2000/svg\"><style>rect{fill:red}</style><rect width=\"10\" height=\"10\"/></svg>"); if (!result.data.includes("<svg")) throw new Error("SVG optimization failed");'
+      - name: Dependency audit report
+        run: npm audit --json > npm-audit.json
+        continue-on-error: true
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install isolated QA tools
+        run: npm install --prefix /tmp/portfolio-qa axe-core lighthouse
+      - run: npm test
+        env:
+          AXE_PATH: /tmp/portfolio-qa/node_modules/axe-core/axe.min.js
+      - name: External link diagnostics
+        continue-on-error: true
+        run: |
+          mkdir -p qa-reports
+          for url in https://careerforge-ai.de5.net/ https://smartstudyapp-ca670.web.app/ https://github.com/devauchiha001/careerforge-ai-main https://github.com/devauchiha001; do
+            printf '%s ' "$url" | tee -a qa-reports/external-links.txt
+            curl -L -sS --max-time 30 -o /dev/null -w '%{http_code}\\n' "$url" | tee -a qa-reports/external-links.txt || true
+          done
+      - name: Lighthouse benchmark
+        run: |
+          mkdir -p qa-reports
+          npm run preview -- --host 127.0.0.1 --port 4321 &
+          SERVER=$!
+          trap 'kill $SERVER || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4321/Devaportfolio/ >/dev/null && break; sleep 1; done
+          CHROME=$(node -e 'console.log(require("@playwright/test").chromium.executablePath())')
+          CHROME_PATH="$CHROME" /tmp/portfolio-qa/node_modules/.bin/lighthouse http://127.0.0.1:4321/Devaportfolio/ --chrome-flags='--headless --no-sandbox' --output=json --output=html --output-path=qa-reports/lighthouse --quiet
+          node -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync("qa-reports/lighthouse.report.json"));console.log(JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score])),null,2))'
+      - name: Security gate
+        if: always()
+        run: npm audit --audit-level=low
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-diagnostics
+          path: |
+            npm-audit.json
+            package-lock.json
+            playwright-report/
+            test-results/
+            qa-reports/
+
+  persist-lockfile:
+    needs: validate
+    if: github.ref == 'refs/heads/redesign/devaportfolio-v3'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: redesign/devaportfolio-v3
+      - uses: actions/download-artifact@v4
+        with:
+          name: validation-diagnostics
+          path: /tmp/validated-lock
+      - name: Commit validated lockfile only
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          cp /tmp/validated-lock/package-lock.json package-lock.json
+          git add package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: persist validated dependency lockfile'
+          git push origin HEAD:refs/heads/redesign/devaportfolio-v3
