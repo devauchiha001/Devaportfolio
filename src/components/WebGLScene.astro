@@ -1,31 +1,49 @@
 <section class="webgl-lab" aria-labelledby="webgl-title"><p class="eyebrow">MOTION LAB / 02</p><h2 id="webgl-title">Quantum geometry.</h2><div class="quantum-stage" data-quantum><div class="quantum-fallback" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></div><p data-status>Interactive geometric study. Static fallback available.</p><button type="button" data-quantum-rotate>Rotate geometry</button> <button type="button" data-quantum-pause aria-pressed="false">Pause geometry</button></section>
 <script>
-import * as THREE from 'three';
 const stage=document.querySelector<HTMLElement>('[data-quantum]');
 const canvas=stage?.querySelector('canvas');
 if(stage&&canvas){
 const host=stage.closest('section');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-try{
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+let initialized=false;
+async function boot(){
+ if(initialized)return;
+ initialized=true;lazy.disconnect();
+ try{
+const THREE=await import('three');
+const renderer=new THREE.WebGLRenderer({canvas:canvas!,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.z=7;
 const group=new THREE.Group();scene.add(group);
 const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),new THREE.MeshStandardMaterial({color:0x8b5cf6,metalness:.55,roughness:.3,flatShading:true}));group.add(core);
 const ring=new THREE.Mesh(new THREE.TorusKnotGeometry(1.55,.035,128,8),new THREE.MeshBasicMaterial({color:0x22d3ee}));group.add(ring);
 scene.add(new THREE.AmbientLight(0xffffff,1.5));const light=new THREE.DirectionalLight(0xc4b5fd,3);light.position.set(3,4,5);scene.add(light);
-let paused=reduced.matches,visible=false,frame=0,target=0;
-function draw(){renderer.render(scene,camera);}
+let paused=reduced.matches,visible=false,frame=0,target=0,lost=false;
+function draw(){if(!lost&&!document.hidden)renderer.render(scene,camera);}
 function resize(){const w=stage!.clientWidth,h=stage!.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
 function loop(){frame=0;if(!visible||paused||document.hidden)return;group.rotation.y+=.008;group.rotation.x+=(target-group.rotation.x)*.04;draw();frame=requestAnimationFrame(loop);}
 function sync(){if(frame)cancelAnimationFrame(frame);frame=0;if(visible&&!paused&&!document.hidden)frame=requestAnimationFrame(loop);else draw();}
-new ResizeObserver(resize).observe(stage);new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync();}).observe(stage);document.addEventListener('visibilitychange',sync);
+const events=new AbortController();
+const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage!);
+const visibilityObserver=new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync();});visibilityObserver.observe(stage!);
+document.addEventListener('visibilitychange',sync,{signal:events.signal});
+window.addEventListener('pagehide',event=>{
+ if(event.persisted){if(frame)cancelAnimationFrame(frame);frame=0;return;}
+ if(frame)cancelAnimationFrame(frame);
+ events.abort();resizeObserver.disconnect();visibilityObserver.disconnect();
+ core.geometry.dispose();core.material.dispose();ring.geometry.dispose();ring.material.dispose();renderer.dispose();
+},{signal:events.signal});
+window.addEventListener('pageshow',event=>{if(event.persisted)sync();},{signal:events.signal});
 const pause=host?.querySelector<HTMLButtonElement>('[data-quantum-pause]');function label(){pause?.setAttribute('aria-pressed',String(paused));if(pause)pause.textContent=paused?'Resume geometry':'Pause geometry';}label();
-pause?.addEventListener('click',()=>{paused=!paused;label();sync();});reduced.addEventListener('change',()=>{paused=reduced.matches;label();sync();});
+pause?.addEventListener('click',()=>{paused=!paused;label();sync();});reduced.addEventListener('change',()=>{paused=lost||reduced.matches;label();sync();},{signal:events.signal});
 host?.querySelector('[data-quantum-rotate]')?.addEventListener('click',()=>{group.rotation.y+=Math.PI/4;draw();});
-stage.addEventListener('pointermove',e=>{if(!paused&&e.pointerType==='mouse'){const r=stage.getBoundingClientRect();target=((e.clientY-r.top)/r.height-.5)*1.2;}});stage.addEventListener('pointerleave',()=>{target=0;});
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;if(frame)cancelAnimationFrame(frame);frame=0;stage.classList.remove('ready');label();host?.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=true);const status=host?.querySelector('[data-status]');if(status)status.textContent='Static geometry preview: graphics context lost.';});
-resize();stage.classList.add('ready');
+stage!.addEventListener('pointermove',e=>{if(!paused&&e.pointerType==='mouse'){const r=stage!.getBoundingClientRect();target=((e.clientY-r.top)/r.height-.5)*1.2;}});stage!.addEventListener('pointerleave',()=>{target=0;});
+canvas!.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;paused=true;if(frame)cancelAnimationFrame(frame);frame=0;stage!.classList.remove('ready');label();host?.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=true);const status=host?.querySelector('[data-status]');if(status)status.textContent='Static geometry preview: graphics context lost.';});
+resize();stage!.classList.add('ready');
 }catch{host?.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=true);const status=host?.querySelector('[data-status]');if(status)status.textContent='Static geometry preview: WebGL unavailable.';}
+}
+const lazy=new IntersectionObserver(([entry])=>{if(entry?.isIntersecting)void boot();},{rootMargin:'280px'});
+lazy.observe(stage);
+window.addEventListener('pagehide',event=>{if(!event.persisted)lazy.disconnect();},{once:true});
 }
 </script>
 <style>.webgl-lab{padding-block:3rem}.quantum-stage{height:clamp(260px,48vw,520px);position:relative;overflow:hidden;border:1px solid var(--line);border-radius:2rem;background:radial-gradient(ellipse,#302052,transparent 75%)}canvas{width:100%;height:100%;display:none}.ready canvas{display:block}.quantum-fallback{position:absolute;inset:25% 35%;border:2px solid var(--accent);transform:rotate(45deg);border-radius:30%;box-shadow:0 0 50px #8b5cf655}.ready .quantum-fallback{display:none}.webgl-lab button{font:inherit;background:var(--surface);color:var(--text);border:1px solid var(--line);padding:.6rem 1rem;border-radius:2rem}</style>

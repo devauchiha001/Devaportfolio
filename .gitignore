@@ -3,3 +3,7 @@ dist/
 .astro/
 playwright-report/
 test-results/
+qa-reports/
+/public/assets/careerforge-live-screenshot.png
+/public/assets/smart-study-live-screenshot.png
+/public/assets/Devaraj-J-Resume.pdf

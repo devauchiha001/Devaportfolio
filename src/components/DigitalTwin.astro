@@ -1,0 +1,48 @@
+---
+interface Props { assetUrl?: string; }
+const { assetUrl } = Astro.props;
+---
+<div class="digital-twin" data-digital-twin data-asset-url={assetUrl} data-asset-state={assetUrl ? 'pending' : 'missing'} data-chapter="intro" data-motion="idle" aria-label="Digital Deva guide">
+  <div class="twin-stage" data-twin-stage hidden>
+    <canvas data-twin-canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="twin-console">
+    <p class="twin-label">Digital Deva <span aria-hidden="true">/</span> guide controls</p>
+    <p class="twin-status" data-twin-status>{assetUrl ? 'Character preview loads on supported screens.' : 'Character preview unavailable. Read the chapters or enable narration.'}</p>
+    <div class="twin-controls" aria-label="Guide controls" hidden>
+      <button type="button" data-twin-enable aria-pressed="false">Enable narration</button>
+      <button type="button" data-twin-pause aria-pressed="false" disabled>Pause guide</button>
+      <button type="button" data-twin-mute aria-pressed="false" disabled>Mute narration</button>
+      <button type="button" data-twin-replay disabled>Replay intro</button>
+      <button type="button" data-twin-skip aria-pressed="false">Skip character</button>
+    </div>
+    <p class="twin-caption" data-twin-caption hidden aria-hidden="true"></p>
+  </div>
+</div>
+
+<script>
+  import { mountDigitalTwin } from '../lib/digital-twin/runtime';
+  for (const host of document.querySelectorAll<HTMLElement>('[data-digital-twin]')) mountDigitalTwin(host);
+</script>
+
+<style>
+  .digital-twin { position: relative; min-width: 0; color: var(--text, #f5f7ff); }
+  .digital-twin [hidden] { display: none; }
+  .twin-console { min-width: 0; padding: .9rem 0; }
+  .twin-label { margin: 0; color: #c4b5fd; font: .73rem/1.45 "Space Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+  .twin-label span { color: #22d3ee; }
+  .twin-status { margin: .55rem 0 .75rem; font-size: .91rem; color: #d7daea; }
+  .twin-controls { display: flex; flex-wrap: wrap; gap: .38rem; }
+  .twin-controls[data-floating] { position: fixed; z-index: 10; inset: auto .7rem .55rem auto; max-width: calc(100vw - 1.4rem); padding: .45rem; justify-content: end; border: 1px solid #65558c; border-radius: .7rem; background: #080a12; box-shadow: 0 .6rem 2rem #0007; }
+  .twin-controls[data-floating] ~ .twin-caption { bottom: 5.2rem; }
+  @media (max-width: 480px) { .twin-controls[data-floating] ~ .twin-caption { bottom: 8rem; } }
+  .twin-controls button { min-height: 44px; padding: .4rem .7rem; border: 1px solid #65558c; border-radius: .55rem; background: #151827; color: #f5f7ff; font: inherit; font-size: .82rem; cursor: pointer; }
+  .twin-controls button:disabled { color: #b7b8c4; border-color: #4d4e59; cursor: default; }
+  .twin-controls button:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+  .twin-controls button[aria-pressed="true"] { border-color: #c4b5fd; background: #302452; }
+  .twin-caption { position: fixed; z-index: 9; inset: auto .7rem 1rem; margin: 0 auto; max-width: min(65ch, calc(100% - 1.4rem)); width: fit-content; padding: .55rem .85rem; border-radius: .5rem; background: #080a12; color: #f5f7ff; border: 1px solid #65558c; pointer-events: none; font-size: clamp(.875rem, 2.5vw, 1.05rem); line-height: 1.45; }
+  .twin-stage { position: fixed; z-index: 3; inset: auto 1rem 1rem auto; width: min(35vw, 31rem); height: min(51vh, 36rem); pointer-events: none; }
+  .twin-stage canvas { width: 100%; height: 100%; display: block; }
+  @media (max-width: 1023px) { .twin-stage { width: 32vw; height: min(39vh, 24rem); } }
+  @media (max-width: 767px), (prefers-reduced-motion: reduce) { .twin-stage { display: none; } }
+</style>

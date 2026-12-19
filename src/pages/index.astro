@@ -1,29 +1,165 @@
 ---
 import ProductVisual from '../components/ProductVisual.astro';
 import Base from '../layouts/Base.astro';
-import {projects as allProjects} from '../data/projects';
+import { projects } from '../data/projects';
 import WebGLScene from '../components/WebGLScene.astro';
 import Sculpture from '../components/Sculpture.astro';
 import Explorer from '../components/Explorer.astro';
-const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
-const projects=allProjects.map((p,i)=>({...p,tag:String(i+1).padStart(2,'0')+' / '+p.status,description:p.summary}));
+import DigitalTwin from '../components/DigitalTwin.astro';
+import '../styles/digital-twin-home.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const intro = "Hi, I'm Devaraj. I'm passionate about software, artificial intelligence and technology. Welcome to my digital workspace.";
+const closing = "Thanks for exploring my work. I'm always interested in learning, building and collaborating on meaningful technology projects.";
+const chapters = [
+  ['intro', 'Introduction'], ['about', 'About me'], ['careerforge-ai', 'CareerForge AI'],
+  ['smart-study-ai', 'Smart Study AI'], ['agentready', 'AgentReady'], ['mistbay', 'Mistbay'],
+  ['skills', 'Technical skills'], ['experience', 'Professional experience'], ['contact', 'Contact'],
+];
+const projectNotes: Record<string, string[]> = {
+  'careerforge-ai': ['Review a résumé and compare it with a job description.', 'Prepare application drafts and track the next step.'],
+  'smart-study-ai': ['Upload notes and ask the AI tutor about the material.', 'Review flashcards, organise study sessions and track progress.'],
+  agentready: ['An early-stage look at how agent-ready workflows could fit together.', 'The workflow diagram is conceptual, not a claim about shipped functionality.'],
+  mistbay: ['A production study in clay-style visual storytelling, from scene preparation to render review.', 'The illustration is a style study, not footage from a finished film.'],
+};
+const projectNarration: Record<string, string> = {
+  'careerforge-ai': 'CareerForge AI brings résumé review, job matching, application drafting and tracking into one workspace. Its match scores explain the comparison rather than claiming to be an employer’s score.',
+  'smart-study-ai': 'Smart Study AI brings note summaries, an AI tutor, flashcards and study sessions into one workspace. You can review what you learn and track your progress.',
+  agentready: 'AgentReady is an early-stage exploration of agent-ready workflows. This diagram is a concept, not a demonstration of shipped functionality.',
+  mistbay: 'Mistbay explores short-form animation with a consistent clay-inspired look. The study covers scene preparation, materials, animation and render review. This illustration is conceptual.',
+};
+const skills = [
+  { name: 'React', label: 'INTERFACE', text: 'Component-based product interfaces and responsive user flows.' },
+  { name: 'TypeScript', label: 'LOGIC', text: 'Typed application logic and data shapes across interface features.' },
+  { name: 'Firebase', label: 'DATA', text: 'Authentication and data storage for CareerForge AI and Smart Study AI.' },
+  { name: 'Gemini', label: 'AI', text: 'AI-powered drafting, summaries and tutoring features in project workflows.' },
+  { name: 'Networking', label: 'SYSTEMS', text: 'IP addressing, connectivity fundamentals and a structured approach to troubleshooting.' },
+  { name: 'Blender', label: 'MOTION', text: 'Scene, material and animation experiments for the Mistbay clay-style workflow.' },
+];
 ---
-<Base title="Devaraj J | Engineer & Builder" description="Software, AI and infrastructure projects.">
-<section class="hero"><div><p class="eyebrow">ENGINEER / BUILDER</p><h1><span class="kinetic-line"><span>Building</span></span><span class="kinetic-line"><span>what's <em>next.</em></span></span></h1><p>Software · AI · Infrastructure</p><div class="actions"><a class="cta" href="#work">Explore my work</a><a href={base+'assets/Devaraj-J-Resume.pdf'}>View resume</a></div></div><div class="stage" data-orbit><div class="grid-field" aria-hidden="true"></div><div class="orb" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>DJ / SYSTEMS IN MOTION</span><button type="button" data-rotate>Rotate sphere</button><button type="button" data-pause aria-pressed="false">Pause motion</button></div></section>
-<section class="cinematic" aria-label="Engineering approach"><div class="depth-layer" aria-hidden="true"></div><div class="depth-layer" aria-hidden="true"></div><div class="depth-layer" aria-hidden="true"></div><p class="eyebrow">AETHER / THE APPROACH</p><h2>Imagine. Engineer. Evolve.</h2><p>From a question to a working product, every system begins with a purpose.</p></section>
-<section id="work"><p class="eyebrow">01 / SELECTED WORK</p><h2>Ideas into products.</h2><div class="projects">{projects.map(p=><article class="panel project"><div class="mockup"><ProductVisual project={p}/></div><div><p class="eyebrow">{p.tag}</p><h3>{p.name}</h3><p>{p.description}</p><div class="project-tags">{p.stack.map(s=><span>{s}</span>)}</div><a href={base+'projects/'+p.slug+'/'}>Read case study →</a></div></article>)}</div></section>
-<section id="about"><p class="eyebrow">02 / ABOUT</p><h2>Curiosity meets engineering.</h2><div class="panel"><p>Computer Science graduate with software development and technical support experience.</p><p>React · JavaScript · Firebase · Networking</p></div></section>
-<section id="experience"><p class="eyebrow">03 / EXPERIENCE</p><h2>Learning by building.</h2><div class="panel"><h3>Technical support</h3><p>Troubleshooting and server maintenance.</p><h3>Software development internship</h3><p>Frontend components, testing and debugging.</p></div></section>
-<Sculpture />
-<WebGLScene />
-<Explorer />
-<section id="contact"><p class="eyebrow">05 / CONNECT</p><h2>Explore the work behind the ideas.</h2><a class="cta" href="https://github.com/devauchiha001">GitHub</a></section>
+<Base title="Devaraj J | Engineer & Builder" description="Software, AI and infrastructure projects. Explore Devaraj J’s portfolio, experience and technical work.">
+  <div class="twin-home">
+    <section class="hero twin-hero" id="intro" data-twin-chapter="intro" data-twin-narration={intro} aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <p class="eyebrow twin-kicker"><span>01 / 09</span> AETHER 3.2 <span class="kicker-slash" aria-hidden="true">/</span> DIGITAL TWIN</p>
+        <h1 id="intro-title" aria-label="Building what's next."><span class="kinetic-line" aria-hidden="true"><span>Building</span></span><span class="kinetic-line" aria-hidden="true"><span>what's <em>next.</em></span></span></h1>
+        <p class="intro-lede">{intro}</p>
+        <div class="actions">
+          <a class="cta twin-primary" href="#work">Explore my work <span class="twin-arrow twin-arrow--down-right" aria-hidden="true"></span></a>
+          <a class="twin-link" href={base + 'assets/Devaraj-J-Resume.pdf'}>View resume <span class="twin-arrow twin-arrow--up-right" aria-hidden="true"></span></a>
+        </div>
+      </div>
+      <div class="twin-frontstage">
+        <div class="stage-plate" aria-hidden="true">
+          <div class="stage-horizon"></div>
+          <div class="stage-mark"><i></i><i></i><i></i><span>DJ<span>.</span></span></div>
+          <span class="plate-origin">AETHER / 003.002</span>
+          <span class="plate-index">01 — 09</span>
+        </div>
+        <div class="twin-dock">
+          <DigitalTwin />
+        </div>
+      </div>
+    </section>
+
+    <nav class="chapter-index" aria-label="Homepage chapters">
+      <p class="eyebrow">CHAPTER INDEX</p>
+      <ol>{chapters.map(([id,label], i) => <li><a href={'#'+id}><span aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>{label}</a></li>)}</ol>
+    </nav>
+
+    <section id="about" class="cinematic twin-about" data-twin-chapter="about" aria-labelledby="about-title"
+      data-twin-narration="I’m a computer science graduate with experience in technical support and frontend development. I bring the same mindset to both: understand the issue, find the cause and communicate clearly.">
+      <div class="depth-layer" aria-hidden="true"></div><div class="depth-layer" aria-hidden="true"></div><div class="depth-layer" aria-hidden="true"></div>
+      <p class="eyebrow twin-kicker"><span>02 / 09</span> ABOUT</p>
+      <h2 id="about-title">Curious by nature.<br/><em>Practical by default.</em></h2>
+      <div class="about-copy">
+        <p>I’m a Computer Science graduate with experience in technical support and software development. I’m interested in web development, AI-powered tools and the systems that make them useful.</p>
+        <p>Support shaped how I build: understand the issue, find the cause, communicate clearly and make the next version easier to use.</p>
+      </div>
+    </section>
+
+    <section id="work" class="twin-work" aria-labelledby="work-title">
+      <header class="twin-heading"><p class="eyebrow twin-kicker"><span>03—06 / 09</span> SELECTED WORK</p><h2 id="work-title">From ideas to working tools.</h2></header>
+      <div class="twin-projects">
+        {projects.map((p,i) => <article class:list={['project','twin-project',{'twin-project--alternate':i%2!==0}]} id={p.slug} data-twin-chapter={p.slug} data-twin-narration={projectNarration[p.slug]} aria-labelledby={p.slug+'-title'}>
+          <div class="project-copy">
+            <p class="eyebrow twin-kicker"><span>{String(i+3).padStart(2,'0')} / 09</span> {p.status}</p>
+            <h3 id={p.slug+'-title'}>{p.name}</h3>
+            <p class="project-summary">{p.summary}</p>
+            <ul class="project-notes">{projectNotes[p.slug]?.map(note => <li>{note}</li>)}</ul>
+            {p.stack.length>0 && <ul class="project-tags" aria-label={p.name+' technologies'}>{p.stack.map(s=><li>{s}</li>)}</ul>}
+            <a class="twin-link" href={base + 'projects/' + p.slug + '/'}>Read case study <span class="twin-arrow" aria-hidden="true"></span></a>
+          </div>
+          <div class="mockup"><ProductVisual project={p}/></div>
+        </article>)}
+      </div>
+    </section>
+
+    <section id="skills" class="twin-skills" data-twin-chapter="skills" aria-labelledby="skills-title"
+      data-twin-narration="I use React and TypeScript to build interfaces, Firebase for application data and authentication, and Gemini for selected AI features. My support background includes troubleshooting and networking fundamentals, while Mistbay is where I explore Blender.">
+      <header class="twin-heading"><p class="eyebrow twin-kicker"><span>07 / 09</span> TECHNICAL SKILLS</p><h2 id="skills-title">The tools behind the work.</h2></header>
+      <div class="twin-skill-composition">
+        <div class="stage twin-orbit-study" data-orbit>
+          <div class="orbit-notes"><span>FIG. 07</span><span>TOOL CONSTELLATION</span></div>
+          <div class="orbit-map" aria-hidden="true">
+            <div class="orb"><i></i><i></i><i></i><i></i></div>
+            <svg viewBox="0 0 320 320" focusable="false">
+              <path d="M160 160 160 40 M160 160 264 100 M160 160 264 220 M160 160 160 280 M160 160 56 220 M160 160 56 100"/>
+              <circle cx="160" cy="40" r="4"/><circle cx="264" cy="100" r="4"/><circle cx="264" cy="220" r="4"/>
+              <circle cx="160" cy="280" r="4"/><circle cx="56" cy="220" r="4"/><circle cx="56" cy="100" r="4"/>
+            </svg>
+          </div>
+          <div class="orbit-controls">
+            <button type="button" data-rotate>Rotate sphere</button>
+            <button type="button" data-pause aria-pressed="false">Pause motion</button>
+          </div>
+        </div>
+        <ul class="twin-tech-list">{skills.map((skill,i)=>
+          <li><details data-twin-tech={skill.name}><summary><span class="tech-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><span>{skill.name}</span><span class="tech-label">{skill.label}</span></summary><p>{skill.text}</p></details></li>)}</ul>
+      </div>
+      <a class="twin-link" href="#explorer">Open engineering explorer <span class="twin-arrow twin-arrow--down" aria-hidden="true"></span></a>
+    </section>
+
+    <section id="experience" class="twin-experience" data-twin-chapter="experience" aria-labelledby="experience-title"
+      data-twin-narration="I earned a Computer Science degree, supported store systems at Domino’s and worked on responsive interfaces and debugging during my Dream Code internship. These experiences taught me to build with the person using the system in mind.">
+      <header class="twin-heading"><p class="eyebrow twin-kicker"><span>08 / 09</span> PROFESSIONAL EXPERIENCE</p><h2 id="experience-title">Learning by building.</h2></header>
+      <ol class="career-timeline">
+        <li><div class="timeline-date"><time datetime="2025-06">Jun 2025</time> <span>to</span> <time datetime="2026-08">Aug 2026</time></div><div><p class="eyebrow">DOMINO'S PIZZA</p><h3>Technical Support Staff</h3><p>Part-time support for live store systems, including troubleshooting and server maintenance.</p></div></li>
+        <li><div class="timeline-date"><time datetime="2025-05">May 2025</time> <span>to</span> <time datetime="2025-07">Jul 2025</time></div><div><p class="eyebrow">DREAM CODE</p><h3>Frontend Web Developer Intern</h3><p>Worked on responsive interface components, testing and UI debugging.</p></div></li>
+        <li><div class="timeline-date"><time datetime="2023">2023</time> <span>to</span> <time datetime="2026">2026</time></div><div><p class="eyebrow">NAZARETH COLLEGE OF ARTS AND SCIENCE</p><h3>B.Sc. Computer Science</h3><p>Completed a Computer Science degree and built Smart Study AI as an academic project.</p></div></li>
+      </ol>
+    </section>
+
+    <div class="twin-labs"><Sculpture /><WebGLScene /><Explorer /></div>
+
+    <section id="contact" class="twin-contact" data-twin-chapter="contact" data-twin-narration={closing} aria-labelledby="contact-title">
+      <p class="eyebrow twin-kicker"><span>09 / 09</span> CONTACT</p>
+      <h2 id="contact-title">Let's make something <em>useful.</em></h2>
+      <p>{closing}</p>
+      <div class="actions">
+        <a class="cta twin-primary" href="mailto:j.devarajtech@gmail.com">Email me <span class="twin-arrow twin-arrow--up-right" aria-hidden="true"></span></a>
+        <a class="twin-link" href="https://www.linkedin.com/in/devaraj-j-5021363a8/">LinkedIn <span class="twin-arrow twin-arrow--up-right" aria-hidden="true"></span></a>
+        <a class="twin-link" href="https://github.com/devauchiha001">GitHub <span class="twin-arrow twin-arrow--up-right" aria-hidden="true"></span></a>
+        <a class="twin-link" href="#intro">Back to top <span class="twin-arrow twin-arrow--up" aria-hidden="true"></span></a>
+      </div>
+    </section>
+  </div>
 </Base>
-<style>
-.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;min-height:70vh;gap:2rem}.hero h1{font-size:clamp(3rem,8vw,7rem);letter-spacing:-.065em;margin:.25em 0}.hero em{font-style:normal;color:var(--accent)}.eyebrow{font:.75rem/1.5 monospace;letter-spacing:.13em;color:var(--accent)}.actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.cta{display:inline-block;padding:.8rem 1.2rem;border-radius:2rem;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none}.stage button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:.65rem 1rem;cursor:pointer}.stage{display:grid;place-items:center;gap:1rem;perspective:800px;color:var(--muted);font:.7rem monospace}.orb{width:min(100%,280px);aspect-ratio:1;position:relative;transform-style:preserve-3d;animation:spin 18s linear 1}.orb i{position:absolute;inset:10%;border:1px solid var(--accent);border-radius:50%;box-shadow:0 0 20px #8b5cf633}.orb i:nth-child(2){transform:rotateY(45deg)}.orb i:nth-child(3){transform:rotateY(90deg)}.orb i:nth-child(4){transform:rotateY(135deg)}@keyframes spin{from{transform:rotateY(var(--manual-angle,0deg))}to{transform:rotateY(calc(360deg + var(--manual-angle,0deg)))}}section{padding-block:clamp(2rem,6vw,5rem)}h2{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.04em}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.project{padding:0;overflow:hidden}.project img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}.project > div{padding:1.5rem}@media(max-width:700px){.hero,.projects{grid-template-columns:1fr}.hero{min-height:auto}.orb{width:180px}}@media(prefers-reduced-motion:reduce){.orb{animation:none;transform:rotateY(var(--manual-angle,0deg))}}
-.hero{min-height:clamp(480px,72vh,760px);grid-template-columns:1.15fr 1fr;gap:clamp(1rem,4vw,5rem)}.hero h1{font-size:clamp(3rem,9vw,9rem)}.stage{position:relative;isolation:isolate;min-height:360px;background:radial-gradient(ellipse,#8b5cf622,transparent 65%);border:1px solid var(--line);border-radius:2rem;overflow:hidden;padding:2rem}.grid-field{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#8b5cf615 1px,transparent 1px),linear-gradient(90deg,#8b5cf615 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,black,transparent 75%)}.orb{width:min(100%,360px)}.projects{grid-template-columns:repeat(12,minmax(0,1fr));gap:1.5rem}.project{grid-column:span 5;transition:transform .3s,border-color .3s;min-width:0}.project:nth-child(4n+1),.project:nth-child(4n+4){grid-column:span 7}.project:hover,.project:focus-within{border-color:var(--accent);transform:translateY(-5px)}.project .mockup{padding:clamp(.8rem,2vw,2rem);background:radial-gradient(ellipse at top,#302052,#151827 75%);aspect-ratio:16/10;display:grid;place-items:center}.project img{width:100%;height:100%;max-height:420px;aspect-ratio:auto;object-fit:contain;border-radius:.65rem;box-shadow:0 20px 45px #0008}.project-art{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}.project-art span{font-size:clamp(3rem,9vw,8rem);font-weight:800;color:var(--accent);z-index:1}.project-art i{position:absolute;width:60%;aspect-ratio:1;border:1px solid var(--accent);border-radius:50%;transform:rotateX(55deg) rotateZ(35deg)}.project-art i:last-child{transform:rotateX(55deg) rotateZ(-35deg)}@media(max-width:700px){.hero{grid-template-columns:1fr;min-height:auto}.stage{min-height:280px}.project,.project:nth-child(n){grid-column:1/-1}.orb{width:180px}}@media(prefers-reduced-motion:reduce){.project:hover,.project:focus-within{transform:none}}
- .project .mockup{padding:0;aspect-ratio:auto;display:block}.project-tags{display:flex;flex-wrap:wrap;gap:.4rem;padding:0!important;margin:1rem 0}.project-tags span{font-size:.7rem;border:1px solid var(--line);padding:.2rem .5rem;border-radius:1rem}.project h3{font-size:clamp(1.5rem,3vw,2.8rem);margin:.5rem 0}</style>
 
 <script>
-const stage=document.querySelector<HTMLElement>('[data-orbit]');const orb=stage?.querySelector<HTMLElement>('.orb');let angle=0;stage?.querySelector('[data-rotate]')?.addEventListener('click',()=>{if(orb){angle+=45;orb.style.setProperty('--manual-angle',angle+'deg');}});const pause=stage?.querySelector<HTMLButtonElement>('[data-pause]');pause?.addEventListener('click',()=>{if(!orb)return;const paused=pause.getAttribute('aria-pressed')!=='true';orb.style.animationPlayState=paused?'paused':'running';pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Resume motion':'Pause motion';});
+const orbit = document.querySelector<HTMLElement>('[data-orbit]');
+const orb = orbit?.querySelector<HTMLElement>('.orb');
+const pause = orbit?.querySelector<HTMLButtonElement>('[data-pause]');
+let angle = 0;
+orbit?.querySelector('[data-rotate]')?.addEventListener('click', () => {
+  angle = (angle + 45) % 360;
+  orb?.style.setProperty('--manual-angle', angle + 'deg');
+});
+pause?.addEventListener('click', () => {
+  if (!orb) return;
+  const paused = pause.getAttribute('aria-pressed') !== 'true';
+  orb.style.animationPlayState = paused ? 'paused' : 'running';
+  pause.setAttribute('aria-pressed', String(paused));
+  pause.textContent = paused ? 'Resume motion' : 'Pause motion';
+});
 </script>

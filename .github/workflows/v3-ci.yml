@@ -1,7 +1,7 @@
 name: V3 quality assurance
 on:
   push:
-    branches: ['redesign/devaportfolio-v3','redesign/devaportfolio-v3.1']
+    branches: ['redesign/devaportfolio-v3','redesign/devaportfolio-v3.1','redesign/devaportfolio-v3.2-digital-twin']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,7 +46,7 @@ jobs:
       - name: Lighthouse benchmark
         run: |
           mkdir -p qa-reports
-          npm run preview -- --host 127.0.0.1 --port 4321 &
+          npm run preview -- --host 127.0.0.1 --port 4321 --ignore-lock &
           SERVER=$!
           trap 'kill $SERVER || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4321/Devaportfolio/ >/dev/null && break; sleep 1; done
