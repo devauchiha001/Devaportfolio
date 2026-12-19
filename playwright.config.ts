@@ -1,2 +1,2 @@
 import {defineConfig} from '@playwright/test';
-export default defineConfig({testDir:'./tests',use:{baseURL:'http://127.0.0.1:4321/Devaportfolio/',browserName:'chromium'},webServer:{command:'npm run preview -- --host 127.0.0.1 --port 4321',url:'http://127.0.0.1:4321/Devaportfolio/',reuseExistingServer:false}});
+export default defineConfig({testDir:'./tests',reporter:[['list'],['html',{open:'never'}]],expect:{timeout:5000},use:{baseURL:'http://127.0.0.1:4321/Devaportfolio/',browserName:'chromium',actionTimeout:10000,navigationTimeout:15000,trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:'npm run preview -- --host 127.0.0.1 --port 4321',url:'http://127.0.0.1:4321/Devaportfolio/',reuseExistingServer:false}});
