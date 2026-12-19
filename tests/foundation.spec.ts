@@ -1,0 +1,2 @@
+import {test,expect} from '@playwright/test';
+test('foundation navigation and mobile layout',async({page})=>{await page.setViewportSize({width:320,height:720});await page.goto('./');await expect(page.getByRole('heading',{level:1})).toBeVisible();await page.keyboard.press('Tab');await expect(page.getByText('Skip to content')).toBeFocused();await page.getByRole('link',{name:'Work',exact:true}).click();await expect(page).toHaveURL(/#work$/);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();});
