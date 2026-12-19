@@ -23,7 +23,7 @@ const pause=host?.querySelector<HTMLButtonElement>('[data-quantum-pause]');funct
 pause?.addEventListener('click',()=>{paused=!paused;label();sync();});reduced.addEventListener('change',()=>{paused=reduced.matches;label();sync();});
 host?.querySelector('[data-quantum-rotate]')?.addEventListener('click',()=>{group.rotation.y+=Math.PI/4;draw();});
 stage.addEventListener('pointermove',e=>{if(!paused&&e.pointerType==='mouse'){const r=stage.getBoundingClientRect();target=((e.clientY-r.top)/r.height-.5)*1.2;}});stage.addEventListener('pointerleave',()=>{target=0;});
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;sync();stage.classList.remove('ready');label();});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;if(frame)cancelAnimationFrame(frame);frame=0;stage.classList.remove('ready');label();host?.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=true);const status=host?.querySelector('[data-status]');if(status)status.textContent='Static geometry preview: graphics context lost.';});
 resize();stage.classList.add('ready');
 }catch{host?.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.disabled=true);const status=host?.querySelector('[data-status]');if(status)status.textContent='Static geometry preview: WebGL unavailable.';}
 }

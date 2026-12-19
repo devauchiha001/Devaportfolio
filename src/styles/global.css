@@ -8,3 +8,5 @@ header nav{align-items:center;justify-content:space-between}header nav a{text-de
 
 /* Keep transformed decorative layers within their section and allow grid tracks to shrink. */
 .hero>*,.aether-lab>*,.projects>*,.cinematic>*{min-width:0}.stage,.quantum-stage,.lab-stage{min-width:0;max-width:100%}.kinetic-line{max-width:100%}.hero h1{overflow-wrap:anywhere}.cinematic{width:100%;max-width:100%}.pin-spacer{max-width:100%}.webgl-lab canvas{max-width:100%}
+
+@media(max-width:700px){.hero h1{font-size:clamp(2.5rem,11vw,5rem)}.cinematic{min-height:45vh}.stage{padding:1rem}.project .mockup{min-width:0}.project-tags{max-width:100%}.webgl-lab button{margin-block:.25rem}.lab-stage{max-width:100%}}@media(prefers-reduced-motion:reduce){.depth-layer,.device{transform:none!important}}
