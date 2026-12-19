@@ -1,0 +1,11 @@
+<section class="aether-lab" aria-labelledby="aether-lab-title"><div><p class="lab-label">04 / MOTION LAB</p><h2 id="aether-lab-title">Geometry in motion.</h2><p>Explore an original spatial study of layered systems.</p><button type="button" data-turn>Rotate sculpture</button></div><div class="lab-stage" aria-hidden="true"><div class="lab-object">{Array.from({length:6},(_,i)=><i style={`--n:${i}`}></i>)}</div></div></section>
+<script>
+const lab=document.querySelector<HTMLElement>('.aether-lab');const object=lab?.querySelector<HTMLElement>('.lab-object');let angle=0;
+lab?.querySelector('[data-turn]')?.addEventListener('click',()=>{angle+=45;object?.style.setProperty('--turn',angle+'deg');});
+const motion=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+lab?.addEventListener('pointermove',e=>{if(!motion.matches)return;const r=lab.getBoundingClientRect();object?.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-30+'deg');object?.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*45+'deg');});
+lab?.addEventListener('pointerleave',()=>{object?.style.removeProperty('--rx');object?.style.removeProperty('--ry');});
+</script>
+<style>
+.aether-lab{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2rem;padding:3rem clamp(1rem,4vw,4rem);border:1px solid var(--line);border-radius:2rem;background:radial-gradient(ellipse at 80% 50%,#8b5cf625,transparent 65%),var(--surface)}.lab-label{font: .75rem monospace;color:var(--accent);letter-spacing:.15em}.lab-stage{min-height:300px;display:grid;place-items:center;perspective:700px;overflow:hidden}.lab-object{width:140px;height:140px;position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,-22deg)) rotateY(calc(var(--turn,0deg) + var(--ry,35deg)));transition:transform .45s ease-out}.lab-object i{position:absolute;inset:0;border:1px solid #a78bfa;background:linear-gradient(135deg,#8b5cf625,#22d3ee10);box-shadow:0 0 18px #8b5cf633;transform:rotateY(calc(var(--n)*30deg)) translateZ(65px);border-radius:18px}.aether-lab button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:2rem;padding:.6rem 1rem;cursor:pointer}@media(max-width:700px){.aether-lab{grid-template-columns:1fr}.lab-stage{min-height:240px}}
+</style>

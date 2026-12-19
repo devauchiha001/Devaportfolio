@@ -1,0 +1,13 @@
+<div class="aether-cursor" aria-hidden="true" hidden><i></i></div>
+<script>
+const ring=document.querySelector<HTMLElement>('.aether-cursor');
+const media=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+let x=0,y=0,tx=0,ty=0,frame=0;
+function tick(){x+=(tx-x)*.22;y+=(ty-y)*.22;ring?.style.setProperty('transform','translate3d('+x+'px,'+y+'px,0)');if(Math.abs(tx-x)+Math.abs(ty-y)>.2)frame=requestAnimationFrame(tick);else frame=0;}
+window.addEventListener('pointermove',e=>{if(!ring||!media.matches||e.pointerType!=='mouse')return;tx=e.clientX;ty=e.clientY;if(ring.hidden){x=tx;y=ty;ring.hidden=false;}ring.classList.toggle('active',e.target instanceof Element&&!!e.target.closest('a,button,summary'));if(!frame)frame=requestAnimationFrame(tick);},{passive:true});
+function hide(){if(ring)ring.hidden=true;if(frame)cancelAnimationFrame(frame);frame=0;}
+document.documentElement.addEventListener('pointerleave',hide);window.addEventListener('blur',hide);media.addEventListener('change',hide);
+</script>
+<style>
+.aether-cursor{position:fixed;top:0;left:0;z-index:110;pointer-events:none}.aether-cursor i{display:block;width:34px;height:34px;border:1px solid #22d3ee;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px #22d3ee55;transition:width .18s,height .18s,border-color .18s}.aether-cursor.active i{width:54px;height:54px;border-color:#c4b5fd}@media(hover:none),(prefers-reduced-motion:reduce){.aether-cursor{display:none!important}}
+</style>
