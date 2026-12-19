@@ -1,7 +1,7 @@
 name: V3 quality assurance
 on:
   push:
-    branches: ['redesign/devaportfolio-v3']
+    branches: ['redesign/devaportfolio-v3','redesign/devaportfolio-v3.1']
   workflow_dispatch:
 permissions:
   contents: read
