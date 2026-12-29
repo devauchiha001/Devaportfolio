@@ -28,6 +28,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - run: node scripts/pages-redirects.mjs
       - uses: actions/configure-pages@v5
         with:
           enablement: false
