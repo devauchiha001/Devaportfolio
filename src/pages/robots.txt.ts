@@ -1,2 +1,5 @@
-import type {APIRoute} from 'astro';
-export const GET:APIRoute=()=>new Response('User-agent: *\nAllow: /\nSitemap: https://devauchiha001.github.io/Devaportfolio/sitemap.xml\n',{headers:{'Content-Type':'text/plain'}});
+import type { APIRoute } from 'astro';
+export const GET: APIRoute = ({site}) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+  return new Response('User-agent: *\nAllow: /\nSitemap: ' + new URL(base+'sitemap.xml', site).href + '\n');
+};
