@@ -8,7 +8,6 @@ header,.base{justify-content:space-between}
 header{height:96px;margin:0 var(--g);border-bottom:1px solid #19191636;font-size:15px}
 nav,.buttons{gap:3vw}
 .brand{letter-spacing:-.06em;font-size:24px;font-weight:700;gap:13px}
-i{width:29px;height:27px;transform:skew(-24deg);background:repeating-linear-gradient(90deg,var(--accent) 0 7px,transparent 7px 10px)}
 .resume{border:1px solid #999990;padding:10px 19px;border-radius:45px}
 .intro{padding:0 var(--g)}
 .hero{position:relative;min-height:max(570px,calc(100svh - 174px));display:flex;align-items:center}
