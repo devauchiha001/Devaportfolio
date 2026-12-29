@@ -3,9 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Enter RELEASE to confirm approved production publication'
+        description: 'Publish GitHub Pages redirects to devarajtech.vercel.app'
         required: true
-        type: string
+        type: choice
+        options:
+          - RELEASE
+          - CANCEL
+        default: RELEASE
 permissions:
   contents: read
   pages: read
@@ -14,9 +18,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'RELEASE'
     runs-on: ubuntu-24.04
     steps:
+      - name: Validate release branch and confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Select the main branch in Run workflow."
+            exit 1
+          fi
+          if [ "$CONFIRMATION" != "RELEASE" ]; then
+            echo "::error::Publication cancelled. Choose RELEASE to publish redirects."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
